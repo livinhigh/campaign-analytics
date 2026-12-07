@@ -30,6 +30,37 @@ The assistant panel **stays visible while scrolling** the dashboard and can be
 **collapsed** via the ◀ button (it shrinks to a 💬 button; the dashboard then
 uses the full width).
 
+## Demo mode — keywords & example questions
+
+The demo client routes each question by keyword (only the **latest** message is
+matched) and always answers with real numbers from the read-only tools.
+Questions may include an ISO month (e.g. `2026-08`) to set the period;
+otherwise the dashboard's focus/compare months are used.
+
+| Your question contains | Tools used | Example questions |
+|---|---|---|
+| `changed`, `refresh`, `replacement`, `diff` | `compare_data_runs` | "What changed in the data?" · "Anything different after the refresh?" |
+| `action`, `recommend`, `scale`, `pause` | `get_recommendations` | "Which actions do you recommend?" · "What should we scale in 2026-08?" |
+| `segment`, `rank`, `top`, `best`, `worst` | `get_segment_rankings` (focus + compare month) | "Top segments in the focus month" · "Best and worst segments in 2026-08" |
+| `channel`, `order`, `response`, `refund` | `get_channel_breakdown` | "How are the order channels performing?" · "What is the refund rate?" |
+| `list source`, `external`, `coop`, `multis` | `get_list_source_performance` | "How is the External list source doing?" |
+| `coverage`, `quality`, `match` | `get_coverage` | "What is the data coverage?" |
+| `month`, `trend`, `compare`, `vs` | `get_month_trend` (+ `get_kpis`) | "Compare the months" · "Trend of net P/L per 1,000" |
+| *(anything else)* | `get_kpis` + `get_recommendations` | "What are the headline metrics?" |
+
+Notes:
+
+- Every answer shows its **period, filters and numbers**, and every tool call
+  is expandable (function, parameters, returned data) — identical to live-LLM
+  mode.
+- Filters set on the dashboard flow into every question; a filter change during
+  an answer is logged as a hint line after it.
+- Demo mode adds a small latency per step so the live progress stack is
+  visible.
+- To switch to a live model: copy `.env.example` → `.env` and fill
+  `LLM_BASE_URL` / `LLM_API_KEY` / `LLM_MODEL` (or use the **Assistant
+  settings** panel in the sidebar / Streamlit secrets when deployed).
+
 ## Demo script (the replacement-workbook moment)
 
 1. Open the dashboard. Point at the KPI row: volume mailed, **actual** Net P/L,
