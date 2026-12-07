@@ -3,6 +3,10 @@
 Candidate brief — Senior Data Analytics + AI Engineer. **Phase 1: decision dashboard**
 (phase 2: AI assistant, reusing the same metric layer).
 
+**Live demo:** https://campaign-analytics-cfwfxd4avrwukgmnekxtkr.streamlit.app
+(source: https://github.com/livinhigh/campaign-analytics — the demo runs with a
+configured LLM; without a key the assistant falls back to demo mode, see below).
+
 ## Run instructions
 
 ```bash
