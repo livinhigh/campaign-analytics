@@ -1,0 +1,170 @@
+{
+  "run_at": "2026-12-07T11:55:08",
+  "source_files": {
+    "results": {
+      "file": "Campaign Results.xlsx",
+      "size_bytes": 274381,
+      "modified": "2026-12-07T11:17:15"
+    },
+    "response": {
+      "file": "Campaign Response.xlsx",
+      "size_bytes": 228135,
+      "modified": "2026-12-07T11:17:15"
+    },
+    "catalog": {
+      "file": "Offer Catalog.xlsx",
+      "size_bytes": 32673,
+      "modified": "2026-12-07T11:17:15"
+    }
+  },
+  "row_counts": {
+    "joined_rows": 3835,
+    "distinct_record_id": 3835
+  },
+  "date_range": [
+    "2026-04-01",
+    "2026-08-31"
+  ],
+  "totals": {
+    "mailed": 3328348,
+    "net_pl": 605678.12,
+    "gross_orders": 31390,
+    "net_orders": 30359,
+    "refund_orders": 1048
+  },
+  "months": {
+    "2026-04": {
+      "rows": 559,
+      "mailed": 542958,
+      "net_pl": 160497.34,
+      "net_orders": 5217
+    },
+    "2026-05": {
+      "rows": 701,
+      "mailed": 537902,
+      "net_pl": 176209.45,
+      "net_orders": 5687
+    },
+    "2026-06": {
+      "rows": 855,
+      "mailed": 660184,
+      "net_pl": 118278.36,
+      "net_orders": 6152
+    },
+    "2026-07": {
+      "rows": 772,
+      "mailed": 714470,
+      "net_pl": 123734.3,
+      "net_orders": 6252
+    },
+    "2026-08": {
+      "rows": 948,
+      "mailed": 872834,
+      "net_pl": 26958.67,
+      "net_orders": 7051
+    }
+  },
+  "segments": {
+    "distinct_named": 574,
+    "qualifying_10k_by_month": {
+      "2026-04": [
+        "0-3 Month Mono",
+        "0-3 Month Multi",
+        "3-6 Month Mono",
+        "3-6 Month Multi",
+        "3Q25-4Q25 Buyers",
+        "3Q25-4Q25 HHC Female Buyers",
+        "5/25-2/26 Male Potency Buyers",
+        "Alliant-Hrc-002f",
+        "Alliant-Hrc-002m",
+        "Rituel Selkis Model-Extract On Hhc-Female"
+      ],
+      "2026-05": [
+        "0-3 Month ANTI-AGING Buyers",
+        "0-3 Month Male Buyers",
+        "0-3 Month Mono",
+        "0-3 Month Multi",
+        "1Q26 Buyers",
+        "3-6 Month ANTI-AGING Buyers",
+        "3-6 Month Mono",
+        "3-6 Month Multi",
+        "4Q25-1Q26 Buyers"
+      ],
+      "2026-06": [
+        "0-3 Month Mono",
+        "0-3 Month Multi",
+        "1Q26 Male Buyers",
+        "3-6 Month Multi",
+        "4Q25-1Q26 Buyers",
+        "4Q25-1Q26 Male Buyers",
+        "Nn Rituel Selkis Modele Female Buyers Tier 2"
+      ],
+      "2026-07": [
+        "0-3 Month Mono",
+        "0-3 Month Multi",
+        "1Q26 Buyers",
+        "3-6 Month Multi",
+        "4Q25-1Q25 Buyers",
+        "4Q25-1Q26 Buyers",
+        "4Q25-1Q26 Male Buyers",
+        "All Time BLG Buyers",
+        "Q3-Q4 2025 Buyers",
+        "SAF Modele Tier 1",
+        "SAF Modele Tier 2",
+        "Top Tier Previous (Tag Last 120 Days) Tier 1",
+        "Top Tier Previous (Tag Last 120 Days) Tier 2"
+      ],
+      "2026-08": [
+        "0-2 Month Mono-Buyers [All Categories]",
+        "0-2 Month Multi-Buyers [All Categories]",
+        "0-3 Month Mono",
+        "0-3 Month Multi",
+        "1Q26-2Q26 Buyers",
+        "1Q26-2Q26 Male Buyers",
+        "2-4 Month Mono-Buyers [All Categories]",
+        "2-4 Month Multi-Buyers [All Categories]",
+        "2Q25-2x-Prostalife",
+        "2Q25-3x-Prostalife",
+        "2Q26 Buyers",
+        "4-6 Month Multi-Buyers [All Categories]",
+        "4Q25-1Q26 Male Buyers",
+        "4Q25-2x-Anti-Aging (Marketia)",
+        "Col-Modele Tier 1",
+        "Col-Modele Tier 2",
+        "Col-Modele Tier 3",
+        "Col-Modele Tier 4",
+        "Collagen Xpert Buyers",
+        "Prostalife Model Tier 1",
+        "Prostalife Model Tier 2",
+        "Prostalife Model Tier 3",
+        "Prostalife Model Tier 4"
+      ]
+    }
+  },
+  "list_source": {
+    "Internal": 2956,
+    "No category": 425,
+    "External": 247,
+    "Multis": 111,
+    "Coops": 96
+  },
+  "catalog_unmatched": {
+    "offer_codes": [
+      "HAR-M-ML118"
+    ],
+    "rows": 32,
+    "mailed": 42204
+  },
+  "data_quality": {
+    "brand_variants_merged": {
+      "house of man": [
+        "House Of Man",
+        "House of Man",
+        "House of man"
+      ]
+    },
+    "segment_whitespace_trimmed": 0,
+    "predicted_pl_blank": 444,
+    "predicted_pl_zero": 1043
+  }
+}

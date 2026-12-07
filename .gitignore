@@ -1,0 +1,9 @@
+# Secrets — never commit
+.env
+.secrets.toml
+__pycache__/
+*.pyc
+.DS_Store
+
+# Generated data is committed on purpose so the deployed app runs
+# without a separate ingest step. Re-running src/ingest.py rebuilds it.
