@@ -78,9 +78,38 @@ with st.sidebar:
     snapshot = load_snapshot(warehouse_mtime())
     run_at = snapshot.get("run_at", "unknown")
     st.caption(f"Data as of **{run_at}**")
+
+    # --- Replacement workbook upload (works locally and on the deployed app)
+    st.markdown("**📤 Replacement workbook**")
+    uploads = st.file_uploader(
+        "Upload replacement workbook(s)", type=["xlsx"],
+        accept_multiple_files=True,
+        help="Upload one or more of the three source workbooks. Files are saved "
+             "to data/in/ under their canonical names and ingestion re-runs "
+             "automatically — then ask the assistant 'What changed in the data?'")
+    if st.button("Upload & refresh", width="stretch",
+                 disabled=not uploads,
+                 help="Save the uploaded workbook(s) into data/in/ and re-run ingestion."):
+        try:
+            import ingest
+            saved = []
+            for f in uploads:
+                target = ingest.canonical_target(f.name)
+                target.write_bytes(f.getbuffer())
+                saved.append(f"{f.name} → {target.name}")
+            snap = ingest.main()
+            get_store().add_note(
+                f"📤 Replacement workbook uploaded: {'; '.join(saved)}. "
+                f"Data refreshed at {snap.get('run_at')} — ask **“What changed in "
+                f"the data?”** to see the diff.")
+            st.cache_data.clear()
+            st.rerun()
+        except Exception as e:
+            st.error(f"Ingestion failed: {e}")
+
     if st.button("🔄 Refresh data", width="stretch",
-                 help="Re-runs the ingestion workflow (same as `python src/ingest.py`). "
-                      "Drop a replacement workbook into data/in/ first."):
+                 help="Re-runs the ingestion workflow (same as `python src/ingest.py`) "
+                      "on the workbooks currently in data/in/."):
         with st.spinner("Re-ingesting source workbooks..."):
             import ingest
             snap = ingest.main()

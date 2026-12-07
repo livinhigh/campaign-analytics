@@ -38,6 +38,19 @@ from config import (  # noqa: E402
 TABLE = "campaign_records"
 
 
+def canonical_target(filename: str) -> Path:
+    """Map an uploaded workbook to its canonical path in data/in/.
+
+    Matches by keyword so 'Campaign Results (1).xlsx' or 'results_new.xlsx'
+    still land on the file the pipeline reads. Unrecognised names are saved
+    as-is (they will simply not be read until renamed)."""
+    name = Path(filename).name.lower()
+    for key, path in INPUT_FILES.items():
+        if key in name:
+            return path
+    return INPUT_FILES["results"].parent / Path(filename).name
+
+
 # --------------------------------------------------------------------------
 # Load
 # --------------------------------------------------------------------------
