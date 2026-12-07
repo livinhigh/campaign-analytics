@@ -89,23 +89,51 @@ with st.sidebar:
              "automatically — then ask the assistant 'What changed in the data?'")
     if st.button("Upload & refresh", width="stretch",
                  disabled=not uploads,
-                 help="Save the uploaded workbook(s) into data/in/ and re-run ingestion."):
+                 help="Validate the uploaded workbook(s), back up the current "
+                      "files, then re-run ingestion. Invalid files are rejected "
+                      "and the current data is left untouched."):
         try:
+            import shutil
+            import tempfile
             import ingest
-            saved = []
-            for f in uploads:
-                target = ingest.canonical_target(f.name)
-                target.write_bytes(f.getbuffer())
-                saved.append(f"{f.name} → {target.name}")
+            with tempfile.TemporaryDirectory() as td:
+                staged: dict[str, Path] = {}
+                mapping: list[str] = []
+                for f in uploads:
+                    tmp = Path(td) / f.name
+                    tmp.write_bytes(f.getbuffer())
+                    role = ingest.identify_role(f.name, ingest.read_workbook(tmp))
+                    if role is None:
+                        raise ValueError(
+                            f"'{f.name}' does not match the structure of any of "
+                            "the three source workbooks (results / response / "
+                            "catalog) — nothing was applied.")
+                    if role in staged:
+                        raise ValueError(
+                            f"'{f.name}' and '{staged[role].name}' both look like "
+                            f"the '{role}' workbook — upload at most one per "
+                            "workbook. Nothing was applied.")
+                    staged[role] = tmp
+                    mapping.append(f"{f.name} → **{role}**")
+
+                # Validation gate: data/in/ is untouched until this passes
+                frames = ingest.validate_candidate(staged)
+                link = frames.get("_linkage", {})
+                notes = ingest.commit_uploads(staged)
             snap = ingest.main()
-            get_store().add_note(
-                f"📤 Replacement workbook uploaded: {'; '.join(saved)}. "
-                f"Data refreshed at {snap.get('run_at')} — ask **“What changed in "
-                f"the data?”** to see the diff.")
+            unmatched = link.get("results_offer_codes_unmatched", [])
+            msg = (f"📤 Uploaded: {'; '.join(mapping)}. "
+                   f"Files applied: {'; '.join(notes)}. "
+                   f"Data refreshed at {snap.get('run_at')}.")
+            if unmatched:
+                msg += (f" Note: offer_code(s) without a catalog match: "
+                        f"{unmatched} — these rows stay in totals.")
+            get_store().add_note(msg + " Ask **“What changed in the data?”** "
+                                    "to see the diff.")
             st.cache_data.clear()
             st.rerun()
         except Exception as e:
-            st.error(f"Ingestion failed: {e}")
+            st.error(f"Upload rejected — current data untouched. {e}")
 
     if st.button("🔄 Refresh data", width="stretch",
                  help="Re-runs the ingestion workflow (same as `python src/ingest.py`) "

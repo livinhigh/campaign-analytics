@@ -37,13 +37,43 @@ from config import (  # noqa: E402
 
 TABLE = "campaign_records"
 
+# Content fingerprints: which columns prove which workbook a file IS.
+# Identification is content-first (a file named 'results.xlsx' that actually
+# contains response data is rejected, not misapplied).
+ROLE_FINGERPRINTS = {
+    "results": {"record_id", "mail_date", "mailed", "net_pl", "offer_code"},
+    "response": {"record_id", "mail_orders", "gross_orders", "net_orders",
+                 "refund_orders"},
+    "catalog": {"offer_code", "brand", "category", "product_family"},
+}
+
+
+def read_workbook(path: Path) -> pd.DataFrame:
+    df = pd.read_excel(path, engine="openpyxl")
+    df.columns = [str(c).strip() for c in df.columns]
+    return df
+
+
+def identify_role(filename: str, df: pd.DataFrame) -> str | None:
+    """Determine which of the three source workbooks a file IS.
+
+    Primary signal: required columns (content fingerprint). Secondary signal:
+    filename keyword. Returns None when the content matches no role — the
+    upload is then rejected rather than applied under a guessed name."""
+    cols = set(df.columns)
+    content_hits = [role for role, fp in ROLE_FINGERPRINTS.items()
+                    if fp.issubset(cols)]
+    if len(content_hits) == 1:
+        return content_hits[0]
+    if len(content_hits) > 1:
+        return None  # ambiguous — reject
+    name = Path(filename).name.lower()
+    name_hits = [role for role in ROLE_FINGERPRINTS if role in name]
+    return name_hits[0] if len(name_hits) == 1 else None
+
 
 def canonical_target(filename: str) -> Path:
-    """Map an uploaded workbook to its canonical path in data/in/.
-
-    Matches by keyword so 'Campaign Results (1).xlsx' or 'results_new.xlsx'
-    still land on the file the pipeline reads. Unrecognised names are saved
-    as-is (they will simply not be read until renamed)."""
+    """Legacy helper: map a filename to its canonical path in data/in/."""
     name = Path(filename).name.lower()
     for key, path in INPUT_FILES.items():
         if key in name:
@@ -88,6 +118,50 @@ def validate_sources(frames: dict[str, pd.DataFrame]) -> None:
         raise ValueError("Campaign Response must have one row per record_id (duplicates found)")
     if frames["catalog"]["offer_code"].duplicated().any():
         raise ValueError("Offer Catalog must have one row per offer_code (duplicates found)")
+
+
+def validate_candidate(staged: dict[str, Path]) -> dict:
+    """Validate a candidate upload set WITHOUT touching data/in/.
+
+    ``staged`` maps role ('results'/'response'/'catalog') to a temporary file
+    path. Staged files override the current ones; everything is loaded,
+    schema-checked and cross-checked. Returns the loaded frames. Raises
+    ValueError with a human-readable reason on any hard failure — the caller
+    must then discard the staged files and leave data/in/ untouched."""
+    frames = {}
+    for key, path in INPUT_FILES.items():
+        src = staged.get(key, path)
+        if not src.exists():
+            raise FileNotFoundError(f"Missing source workbook for '{key}': {src}")
+        frames[key] = read_workbook(src)
+    validate_sources(frames)
+
+    # Cross-file linkage (informational, folded into the result)
+    res_ids = set(frames["results"]["record_id"])
+    rsp_ids = set(frames["response"]["record_id"])
+    cat_codes = set(frames["catalog"]["offer_code"])
+    frames["_linkage"] = {
+        "results_without_response": len(res_ids - rsp_ids),
+        "response_without_results": len(rsp_ids - res_ids),
+        "results_offer_codes_unmatched": sorted(
+            set(frames["results"]["offer_code"].dropna()) - cat_codes),
+    }
+    return frames
+
+
+def commit_uploads(staged: dict[str, Path]) -> list[str]:
+    """Move validated staged files into data/in/, backing up the replaced
+    file next to it as '<name>.previous.xlsx'."""
+    notes = []
+    for key, src in staged.items():
+        target = INPUT_FILES[key]
+        if target.exists():
+            backup = target.with_name(target.stem + ".previous.xlsx")
+            shutil.copyfile(target, backup)
+            notes.append(f"previous {target.name} backed up as {backup.name}")
+        shutil.copyfile(src, target)
+        notes.append(f"{src.name} → {target.name}")
+    return notes
 
 
 # --------------------------------------------------------------------------
